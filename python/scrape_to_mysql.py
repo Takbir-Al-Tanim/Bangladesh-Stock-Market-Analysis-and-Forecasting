@@ -1,3 +1,4 @@
+import os
 import string
 import time
 from datetime import date
@@ -10,8 +11,8 @@ HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 DB_CONFIG = {
     "host": "localhost",
-    "user": "root",
-    "password": "",
+    "user": os.getenv("DSE_DB_USER", "root"),
+    "password": os.getenv("DSE_DB_PASSWORD", ""),
     "database": "stock_market_simulator"
 }
 

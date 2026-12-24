@@ -58,7 +58,7 @@ function renderDashboard($conn)
                         FROM stock_prices
                         WHERE price_date = (SELECT MAX(price_date) FROM stock_prices)";
     $totalValueResult = $conn->query($totalValueQuery);
-    $totalValue = $totalValueResult->fetch_assoc()['total_value'] ?? 0;
+    $totalValue = $totalValueResult->fetch_assoc()["total_value"] ?? null;
 
     $gainersQuery = "SELECT trading_code, ltp, price_change
                      FROM stock_prices
@@ -190,6 +190,8 @@ function renderDashboard($conn)
             </div>
         </div>
 
+        <iframe src="../replay.html" title="Historical DSE closing prices and volume"
+            class="w-100 mb-4 rounded-4 border-0 d-block" height="402" style="background:#081422"></iframe>
         <div class="row g-4 mb-4">
             <div class="col-12 col-sm-6 col-xl">
                 <div class="card summary-card h-100">
@@ -236,8 +238,8 @@ function renderDashboard($conn)
             <div class="col-12 col-sm-6 col-xl">
                 <div class="card summary-card h-100">
                     <div class="card-body">
-                        <div class="muted-label mb-2">Total Market Value</div>
-                        <h4 class="mb-1"><?= number_format((float)$totalValue, 2) ?></h4>
+                        <div class="muted-label mb-2">Total Traded Value</div>
+                        <h4 class="mb-1"><?= $totalValue === null ? "N/A" : number_format((float)$totalValue, 2) ?></h4>
                         <div class="text-secondary small">Value (mn)</div>
                     </div>
                 </div>
@@ -373,7 +375,7 @@ function renderDashboard($conn)
                                             <tr>
                                                 <td class="fw-semibold"><?= htmlspecialchars($row['trading_code']) ?></td>
                                                 <td><?= number_format((float)$row['volume']) ?></td>
-                                                <td><?= number_format((float)$row['trade_count']) ?></td>
+                                                <td><?= $row["trade_count"] === null ? "N/A" : number_format((float)$row["trade_count"]) ?></td>
                                             </tr>
                                         <?php endwhile; ?>
                                     <?php else: ?>
@@ -878,6 +880,19 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
         canvas {
             max-width: 100%;
         }
+    @media (prefers-reduced-motion: no-preference) {
+            @keyframes enterPanel {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            #main-content .card { animation: enterPanel .38s ease-out backwards; }
+            #main-content .row > :nth-child(2) .card { animation-delay: 55ms; }
+            #main-content .row > :nth-child(3) .card { animation-delay: 110ms; }
+            #main-content .row > :nth-child(n+4) .card { animation-delay: 165ms; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body, #main-content *, .navbar * { transition: none !important; animation: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -1259,6 +1274,8 @@ function initCharts() {
             }]
         },
         options: {
+            animation: matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? false : { duration: 720, easing: 'easeOutQuart' },
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
@@ -1294,6 +1311,8 @@ function initCharts() {
             }]
         },
         options: {
+            animation: matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? false : { duration: 720, easing: 'easeOutQuart' },
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
@@ -1327,6 +1346,8 @@ function initCharts() {
             }]
         },
         options: {
+            animation: matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? false : { duration: 720, easing: 'easeOutQuart' },
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
@@ -1344,12 +1365,18 @@ function initCharts() {
     });
 }
 
+function disposeCharts() {
+    if (typeof Chart === 'undefined') return;
+    document.querySelectorAll('#main-content canvas').forEach(canvas => Chart.getChart(canvas)?.destroy());
+}
+
 function loadPage(url, pageName, pushState = true) {
     const ajaxUrl = url + (url.includes('?') ? '&ajax=1' : '?ajax=1');
 
     fetch(ajaxUrl)
         .then(response => response.text())
         .then(html => {
+            disposeCharts();
             document.getElementById('main-content').innerHTML = html;
             setActiveNav(pageName);
             initCharts();
@@ -1408,7 +1435,6 @@ document.addEventListener('DOMContentLoaded', function() {
     bindAjaxLinks();
     bindAjaxForms();
     bindNotificationEvents();
-    initCharts();
 });
 </script>
 

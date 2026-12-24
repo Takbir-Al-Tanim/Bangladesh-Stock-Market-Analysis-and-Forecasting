@@ -3,8 +3,8 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 $host = "127.0.0.1";
-$user = "root";
-$password = "";
+$user = getenv('DSE_DB_USER') ?: 'root';
+$password = getenv('DSE_DB_PASSWORD') ?: '';
 $database = "stock_market_simulator";
 $port = 3306;
 

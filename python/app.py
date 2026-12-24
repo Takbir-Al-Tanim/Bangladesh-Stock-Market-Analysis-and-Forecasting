@@ -1,3 +1,4 @@
+import os
 from flask import Flask, request, jsonify
 import pandas as pd
 import numpy as np
@@ -30,8 +31,8 @@ label_encoder = joblib.load(ENCODER_PATH)
 # =========================
 DB_CONFIG = {
     "host": "localhost",
-    "user": "root",
-    "password": "",
+    "user": os.getenv("DSE_DB_USER", "root"),
+    "password": os.getenv("DSE_DB_PASSWORD", ""),
     "database": "stock_market_simulator",
     "cursorclass": pymysql.cursors.DictCursor
 }
@@ -327,4 +328,4 @@ def predict():
         return jsonify({"error": f"Internal server error: {str(e)}"}), 500
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(debug=False, port=5000)

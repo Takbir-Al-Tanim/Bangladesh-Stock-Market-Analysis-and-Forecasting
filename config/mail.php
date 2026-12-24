@@ -10,12 +10,12 @@ function sendOTP($email, $otp)
     $mail->isSMTP();
     $mail->Host = 'smtp.gmail.com';
     $mail->SMTPAuth = true;
-    $mail->Username = 'YOUR_GMAIL@gmail.com';
-    $mail->Password = 'APP_PASSWORD'; // gmail app password
+    $mail->Username = getenv('SMTP_USER') ?: '';
+    $mail->Password = getenv('SMTP_PASSWORD') ?: '';
     $mail->SMTPSecure = 'tls';
     $mail->Port = 587;
 
-    $mail->setFrom('YOUR_GMAIL@gmail.com', 'Stock App');
+    $mail->setFrom($mail->Username, 'DSE Simulator');
     $mail->addAddress($email);
 
     $mail->Subject = "Your Verification Code";

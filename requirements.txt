@@ -1,0 +1,10 @@
+Flask
+pandas
+numpy
+joblib
+scikit-learn
+xgboost
+PyMySQL[rsa]
+mysql-connector-python
+requests
+beautifulsoup4
